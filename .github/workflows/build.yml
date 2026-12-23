@@ -17,9 +17,25 @@ jobs:
           unzip -o AccurateBlockPlacement-project.zip -d extracted
           cp -rf extracted/AccurateBlockPlacement/. .
           rm -rf extracted
-          sed -i '1i add_requires("entt")' xmake.lua
-          sed -i 's/add_packages("preloader"/add_packages("preloader", "entt"/g' xmake.lua
-
+          python3 -c '
+          import re
+          bt = open("third_party/BedrockTools/xmake.lua").read()
+          reqs = re.findall(r"add_requires\((.*?)\)", bt)
+          pkgs = []
+          for r in reqs:
+              for m in re.findall(r"\"([^\"]+)\"", r):
+                  name = m.split()[0]
+                  if name not in pkgs:
+                      pkgs.append(name)
+          xm = open("xmake.lua").read()
+          req_lines = "\n".join(f"add_requires(\"{p}\")" for p in pkgs)
+          pkg_args = ", ".join(f"\"{p}\"" for p in pkgs)
+          xm = req_lines + "\n" + xm
+          xm = xm.replace("add_packages(\"preloader\"", f"add_packages({pkg_args}")
+          open("xmake.lua", "w").write(xm)
+          print("Injected packages:", pkgs)
+          '
+          
       - name: Setup xmake
         uses: xmake-io/github-action-setup-xmake@v1
         with:
