@@ -54,7 +54,13 @@ jobs:
 
       - name: Package .mcmod
         run: |
-          python3 scripts/package_mcmod.py
+          SO_FILE=$(find build -name "*.so" | head -n 1)
+          mkdir -p build/package
+          python3 scripts/package_mcmod.py \
+            --library "$SO_FILE" \
+            --version-header "include/accurateplacement/Version.hpp" \
+            --output "build/package/AccurateBlockPlacement.mcmod"
+
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
