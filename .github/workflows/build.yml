@@ -12,11 +12,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract project ZIP
+      - name: Extract project ZIP and Patch Dependencies
         run: |
           unzip -o AccurateBlockPlacement-project.zip -d extracted
           cp -rf extracted/AccurateBlockPlacement/. .
           rm -rf extracted
+          sed -i '1i add_requires("entt")' xmake.lua
+          sed -i 's/add_packages("preloader"/add_packages("preloader", "entt"/g' xmake.lua
 
       - name: Setup xmake
         uses: xmake-io/github-action-setup-xmake@v1
